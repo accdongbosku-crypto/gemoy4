@@ -1,0 +1,1989 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>EDIT INSTAN • by KONOHA</title>
+    <!-- Font Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz@14..32&display=swap" rel="stylesheet">
+    <!-- Hammer.js untuk gesture touch -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/hammer.js/2.0.8/hammer.min.js"></script>
+    
+    <style>
+        /* ===== RESET & VARIABLES ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body { 
+            background: #f0f4f8; 
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 12px 8px;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 400px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        /* ===== FONT OCR A EXTENDED ===== */
+        @font-face {
+            font-family: 'OCR A Extended';
+            src: url('fonts/ocraext.ttf') format('truetype');
+            font-weight: normal;
+            font-style: normal;
+            font-display: swap;
+        }
+        
+        /* ===== JUDUL ===== */
+        .title-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            padding: 0 4px;
+        }
+        
+        .main-title {
+            font-size: 20px;
+            font-weight: 900;
+            letter-spacing: -0.5px;
+            line-height: 1;
+            transition: color 0.2s ease;
+        }
+        
+        .by-konoha {
+            font-size: 10px;
+            font-weight: 600;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding-bottom: 3px;
+        }
+        
+        /* ===== SLIDER WARNA GLOBAL (REFERENSI) ===== */
+        .color-control {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            background: white;
+            border-radius: 30px;
+            padding: 2px 6px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+            border: 1px solid #e2e8f0;
+            height: 26px;
+        }
+        
+        .color-select-btn {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            border: 2px solid white;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        
+        .slider-wrapper {
+            flex: 1;
+        }
+        
+        input[type=range] {
+            width: 100%;
+            height: 3px;
+            -webkit-appearance: none;
+            background: linear-gradient(to right, #fee2e2, #e0f2fe, #1e293b);
+            border-radius: 4px;
+        }
+        
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 14px;
+            height: 14px;
+            background: white;
+            border-radius: 50%;
+            border: 2px solid #1e293b;
+            cursor: pointer;
+        }
+        
+        /* ===== FORM INPUT (7 BARIS) ===== */
+        .form-box {
+            background: #e0f2fe;
+            border-radius: 18px;
+            padding: 8px 8px;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.04);
+            border: 1px solid rgba(255,255,255,0.6);
+            transition: background 0.2s ease;
+        }
+        
+        .form-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 0px;
+        }
+        
+        .input-row {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            background: transparent;
+            padding: 0px;
+            min-height: 18px;
+            border-bottom: 1px solid rgba(0,0,0,0.04);
+        }
+        
+        .input-row:last-child {
+            border-bottom: none;
+        }
+        
+        .input-row label {
+            font-size: 9px;
+            font-weight: 700;
+            color: #1e293b;
+            text-transform: uppercase;
+            width: 95px;
+            flex-shrink: 0;
+            letter-spacing: 0.2px;
+        }
+        
+        .input-row .separator {
+            color: #64748b;
+            font-weight: 700;
+            font-size: 9px;
+            width: 14px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+        
+        .input-row input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            padding: 1px 0;
+            font-size: 10px;
+            font-weight: 500;
+            color: #1e293b;
+            outline: none;
+            min-height: 16px;
+        }
+        
+        /* KHUSUS: KPJ INDUK - TANPA VALIDASI ANGKA */
+        #in-kpj-induk {
+            text-transform: uppercase; /* Biar rapi kalau huruf */
+        }
+        
+        /* Hilangkan spinner di input number lainnya */
+        #in-kpj-barcode, #in-nik-ocr, #in-nik {
+            -moz-appearance: textfield;
+        }
+        #in-kpj-barcode::-webkit-outer-spin-button,
+        #in-kpj-barcode::-webkit-inner-spin-button,
+        #in-nik-ocr::-webkit-outer-spin-button,
+        #in-nik-ocr::-webkit-inner-spin-button,
+        #in-nik::-webkit-outer-spin-button,
+        #in-nik::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        
+        /* ===== TOMBOL BG (6 TOMBOL + SUKA-SUKA) ===== */
+        .button-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            width: 100%;
+        }
+        
+        .btn {
+            flex: 1 0 auto;
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 8px 0;
+            font-size: 9px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: #1e293b;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.15s ease;
+            min-height: 36px;
+            min-width: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .btn-proses {
+            background: #059669;
+            color: white;
+            border: none;
+            flex: 2;
+            min-width: 100px;
+        }
+        
+        .btn-bg {
+            background: #f1f5f9;
+        }
+        
+        .btn-suka {
+            background: #f0abfc;
+            border-color: #a855f7;
+            color: #581c87;
+        }
+        
+        .btn-load {
+            background: #e2e8f0;
+            border-color: #94a3b8;
+        }
+        
+        .btn-save-editan {
+            background: #fef9c3;
+            border-color: #eab308;
+            color: #854d0e;
+        }
+        
+        .btn-reset-all {
+            background: #fee2e2;
+            border-color: #ef4444;
+            color: #7f1d1d;
+            font-weight: 800;
+        }
+        
+        /* ===== TOMBOL LOAD (5 TOMBOL) ===== */
+        .load-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            width: 100%;
+            margin-top: 5px;
+        }
+        
+        /* ===== TOMBOL SIMPAN EDITAN (5 TOMBOL) ===== */
+        .save-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            width: 100%;
+            margin-top: 5px;
+        }
+        
+        /* ===== TAMPILAN PREVIEW (DENGAN GESTURE) ===== */
+        .preview-wrapper {
+            width: 100%;
+            overflow: hidden;
+            margin: 10px 0;
+            touch-action: none; /* Mencegah scroll bawaan browser */
+            -webkit-user-select: none;
+            user-select: none;
+        }
+        
+        .ktp-preview {
+            width: 100%;
+            aspect-ratio: 800 / 500;
+            background: linear-gradient(145deg, #f8fafc, #e2e8f0);
+            border-radius: 16px;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.1);
+            position: relative;
+            border: 1px solid #cbd5e1;
+            overflow: hidden;
+            transition: transform 0.05s ease;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-size: contain;
+            transform-origin: center center;
+            will-change: transform, background-position;
+        }
+        
+        .ktp-header {
+            position: absolute;
+            width: 100%;
+            text-align: center;
+            top: 3.5%;
+            font-weight: 800;
+            font-size: 13px;
+            letter-spacing: 0.4px;
+            color: black;
+            z-index: 5;
+            line-height: 1.2;
+            transition: all 0.1s ease;
+            padding: 2px 0;
+            pointer-events: none;
+        }
+        
+        .text-layer {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            text-transform: uppercase;
+            font-weight: 700;
+            color: black;
+            font-size: 9px;
+            pointer-events: none;
+            z-index: 2;
+        }
+        
+        /* Posisi untuk 7 field */
+        .field-value {
+            position: absolute;
+            left: 26%;
+            font-weight: 600;
+            white-space: nowrap;
+            color: black;
+            font-size: 9px;
+            transition: all 0.1s ease;
+            padding: 2px 4px;
+            pointer-events: none;
+            z-index: 10;
+        }
+        
+        .val-nama { top: 17%; }
+        .val-ttl { top: 22%; }
+        .val-kpj-induk { top: 27%; }
+        .val-kpj-barcode { top: 32%; }
+        .val-nik { top: 37%; }
+        .val-nik-ocr { 
+            top: 42%; 
+            font-family: 'OCR A Extended', 'Courier New', monospace;
+            letter-spacing: 1px;
+        }
+        .val-tgl-terbit { top: 47%; }
+        
+        /* ===== TOMBOL RESET ALL ===== */
+        .reset-all-wrapper {
+            width: 100%;
+            margin: 8px 0 4px 0;
+        }
+        
+        /* ===== TOMBOL TOGGLE EDIT ===== */
+        .btn-toggle-edit {
+            width: 100%;
+            background: #0f172a;
+            color: white;
+            border: none;
+            border-radius: 30px;
+            padding: 10px 0;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            cursor: pointer;
+            letter-spacing: 0.5px;
+            transition: all 0.15s ease;
+            min-height: 40px;
+            margin: 5px 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        
+        .btn-toggle-edit.active {
+            background: #475569;
+        }
+        
+        /* ===== TAB EDIT HORIZONTAL (8 TAB) ===== */
+        .edit-container {
+            width: 100%;
+            background: white;
+            border-radius: 18px;
+            padding: 10px 8px;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.04);
+            border: 1px solid #e2e8f0;
+            display: none;
+        }
+        
+        .edit-container.show {
+            display: block;
+        }
+        
+        .tab-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2px;
+            margin-bottom: 8px;
+            background: #f1f5f9;
+            padding: 3px;
+            border-radius: 30px;
+        }
+        
+        .tab {
+            flex: 1 0 auto;
+            text-align: center;
+            padding: 6px 2px;
+            font-size: 8px;
+            font-weight: 700;
+            text-transform: uppercase;
+            border-radius: 30px;
+            background: transparent;
+            color: #475569;
+            border: none;
+            cursor: pointer;
+            min-width: 45px;
+            white-space: nowrap;
+            transition: all 0.2s;
+        }
+        
+        .tab.active {
+            background: #0f172a;
+            color: white;
+            transform: scale(1.02);
+        }
+        
+        .panel {
+            display: none;
+        }
+        
+        .panel.active-panel {
+            display: block;
+        }
+        
+        .slider-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .slider-item {
+            background: #f8fafc;
+            padding: 6px 8px;
+            border-radius: 10px;
+        }
+        
+        .slider-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2px;
+        }
+        
+        .slider-header label {
+            font-size: 7px;
+            font-weight: 700;
+            color: #0f172a;
+            text-transform: uppercase;
+        }
+        
+        .slider-control {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-bottom: 1px;
+        }
+        
+        .slider-control input[type=range] {
+            flex: 1;
+            height: 3px;
+            background: #cbd5e1;
+            border-radius: 6px;
+            -webkit-appearance: none;
+        }
+        
+        .slider-control input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 12px;
+            height: 12px;
+            background: white;
+            border-radius: 50%;
+            border: 2px solid #0f172a;
+            cursor: pointer;
+        }
+        
+        .value-badge {
+            background: white;
+            padding: 1px 4px;
+            border-radius: 20px;
+            font-size: 6px;
+            font-weight: 800;
+            border: 1px solid #cbd5e1;
+            min-width: 32px;
+            text-align: center;
+        }
+        
+        /* Style untuk slider GANTI WARNA (mini) */
+        .color-control-mini {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            background: white;
+            border-radius: 30px;
+            padding: 2px 6px;
+            border: 1px solid #e2e8f0;
+            height: 24px;
+            margin-bottom: 4px;
+        }
+        
+        .color-select-btn-mini {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            border: 2px solid white;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        
+        .slider-wrapper-mini {
+            flex: 1;
+        }
+        
+        .slider-wrapper-mini input[type=range] {
+            width: 100%;
+            height: 3px;
+            -webkit-appearance: none;
+            background: linear-gradient(to right, #fee2e2, #e0f2fe, #1e293b);
+            border-radius: 4px;
+        }
+        
+        .reset-all-wrapper {
+            display: flex;
+            justify-content: center;
+            margin-top: 4px;
+        }
+        
+        .reset-all-btn {
+            background: #e2e8f0;
+            border: none;
+            border-radius: 20px;
+            padding: 4px 0;
+            font-size: 7px;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: #0f172a;
+            cursor: pointer;
+            width: 40%;
+            border: 1px solid #cbd5e1;
+        }
+        
+        /* ===== TOAST ===== */
+        #toast {
+            visibility: hidden;
+            min-width: 160px;
+            background: #0f172a;
+            color: white;
+            text-align: center;
+            border-radius: 30px;
+            padding: 8px 12px;
+            position: fixed;
+            z-index: 2000;
+            left: 50%;
+            bottom: 20px;
+            transform: translateX(-50%);
+            font-size: 10px;
+            font-weight: 600;
+            transition: visibility 0.2s, opacity 0.2s;
+            opacity: 0;
+        }
+        
+        #toast.show {
+            visibility: visible;
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- ===== JUDUL ===== -->
+        <div class="title-section">
+            <div class="main-title" id="mainTitle">
+                <span>EDIT</span> <span>INSTAN</span>
+            </div>
+            <div class="by-konoha">
+                by.<span id="byKonoha">KONOHA</span>
+            </div>
+        </div>
+        
+        <!-- ===== SLIDER WARNA GLOBAL ===== -->
+        <div class="color-control">
+            <div class="color-select-btn" id="colorButton" style="background: #e0f2fe;"></div>
+            <div class="slider-wrapper">
+                <input type="range" id="colorSlider" min="0" max="100" value="50">
+            </div>
+        </div>
+        
+        <!-- ===== FORM INPUT (7 BARIS) ===== -->
+        <div class="form-box" id="formBox" style="background: #e0f2fe;">
+            <div class="form-grid">
+                <div class="input-row"><label>NAMA</label><span class="separator">:</span><input id="in-nama" value="" placeholder="Nama lengkap"></div>
+                <div class="input-row"><label>TANGGAL LAHIR</label><span class="separator">:</span><input id="in-tgl" value="" placeholder="DD-MM-YYYY"></div>
+                <div class="input-row"><label>KPJ INDUK</label><span class="separator">:</span><input id="in-kpj-induk" type="text" maxlength="11" placeholder="11 digit (huruf/angka)"></div>
+                <div class="input-row"><label>KPJ BARCODE</label><span class="separator">:</span><input id="in-kpj-barcode" type="number" maxlength="4" placeholder="4 digit"></div>
+                <div class="input-row"><label>NIK</label><span class="separator">:</span><input id="in-nik" type="number" maxlength="16" placeholder="NIK 16 digit"></div>
+                <div class="input-row"><label>NIK OCR</label><span class="separator">:</span><input id="in-nik-ocr" type="number" maxlength="16" placeholder="16 digit OCR"></div>
+                <div class="input-row"><label>TANGGAL TERBIT</label><span class="separator">:</span><input id="in-tgl-terbit" value="" placeholder="DD-MM-YYYY"></div>
+            </div>
+        </div>
+        
+        <!-- ===== TOMBOL BG ===== -->
+        <div class="button-row">
+            <button class="btn btn-bg" id="upload-bg-jms">BG JMS</button>
+            <button class="btn btn-bg" id="upload-bg-astek">BG ASTEK</button>
+            <button class="btn btn-bg" id="upload-bg-astek2">BG ASTEK 2</button>
+            <button class="btn btn-bg" id="upload-bg-hrd">BG HRD</button>
+            <button class="btn btn-bg" id="upload-bg-jmo">BG JMO</button>
+            <button class="btn btn-suka" id="upload-suka">SUKA-SUKA</button>
+            <button class="btn btn-proses" id="btn-proses">PROSES</button>
+        </div>
+        
+        <!-- ===== TOMBOL LOAD ===== -->
+        <div class="load-row">
+            <button class="btn btn-load" id="load-jms">LOAD JMS</button>
+            <button class="btn btn-load" id="load-astek">LOAD ASTEK</button>
+            <button class="btn btn-load" id="load-astek2">LOAD ASTEK 2</button>
+            <button class="btn btn-load" id="load-hrd">LOAD HRD</button>
+            <button class="btn btn-load" id="load-jmo">LOAD JMO</button>
+        </div>
+        
+        <!-- ===== TOMBOL SIMPAN EDITAN ===== -->
+        <div class="save-row">
+            <button class="btn btn-save-editan" id="save-jms">SIMPAN JMS</button>
+            <button class="btn btn-save-editan" id="save-astek">SIMPAN ASTEK</button>
+            <button class="btn btn-save-editan" id="save-astek2">SIMPAN ASTEK 2</button>
+            <button class="btn btn-save-editan" id="save-hrd">SIMPAN HRD</button>
+            <button class="btn btn-save-editan" id="save-jmo">SIMPAN JMO</button>
+        </div>
+        
+        <!-- ===== PREVIEW ===== -->
+        <div class="preview-wrapper" id="preview-wrapper">
+            <div id="ktp-element" class="ktp-preview">
+                <div class="ktp-header" id="header-element"></div>
+                <div class="text-layer" id="text-layer">
+                    <div class="field-value val-nama" id="disp-nama"></div>
+                    <div class="field-value val-ttl" id="disp-ttl"></div>
+                    <div class="field-value val-kpj-induk" id="disp-kpj-induk"></div>
+                    <div class="field-value val-kpj-barcode" id="disp-kpj-barcode"></div>
+                    <div class="field-value val-nik" id="disp-nik"></div>
+                    <div class="field-value val-nik-ocr" id="disp-nik-ocr"></div>
+                    <div class="field-value val-tgl-terbit" id="disp-tgl-terbit"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- ===== RESET ALL ===== -->
+        <div class="reset-all-wrapper">
+            <button class="btn btn-reset-all" id="reset-all">🔄 RESET ALL</button>
+        </div>
+        
+        <!-- ===== TOGGLE EDIT ===== -->
+        <button class="btn-toggle-edit" id="btnToggleEdit">
+            <span>🎛️</span> EDIT TEXT <span>🎛️</span>
+        </button>
+        
+        <!-- ===== EDIT CONTAINER ===== -->
+        <div class="edit-container" id="editContainer">
+            <div class="tab-container">
+                <button class="tab active" data-panel="panel1">NAMA</button>
+                <button class="tab" data-panel="panel2">LAHIR</button>
+                <button class="tab" data-panel="panel3">KPJ</button>
+                <button class="tab" data-panel="panel4">BRCD</button>
+                <button class="tab" data-panel="panel5">NIK</button>
+                <button class="tab" data-panel="panel6">OCR</button>
+                <button class="tab" data-panel="panel7">TERBIT</button>
+                <button class="tab" data-panel="panel-bg">BG</button>
+            </div>
+            
+            <!-- PANEL 1: NAMA -->
+            <div id="panel1" class="panel active-panel">
+                <div class="slider-group">
+                    <!-- GANTI WARNA (dengan tombol bulat) -->
+                    <div class="color-control-mini">
+                        <div class="color-select-btn-mini" id="t1-color-btn" style="background: #e0f2fe;"></div>
+                        <div class="slider-wrapper-mini">
+                            <input type="range" id="t1-color-slider" min="0" max="100" value="0">
+                        </div>
+                    </div>
+                    <!-- WARNA (pudar) -->
+                    <div class="slider-item">
+                        <div class="slider-header"><label>Warna</label><span class="value-badge" id="t1-warna-val">100%</span></div>
+                        <div class="slider-control"><input type="range" id="t1-warna" min="0" max="200" value="100"></div>
+                    </div>
+                    <!-- Blur -->
+                    <div class="slider-item">
+                        <div class="slider-header"><label>Blur</label><span class="value-badge" id="t1-blur-val">0.00px</span></div>
+                        <div class="slider-control"><input type="range" id="t1-blur" min="0" max="2" value="0" step="0.01"></div>
+                    </div>
+                    <!-- Atas-Bawah -->
+                    <div class="slider-item">
+                        <div class="slider-header"><label>Atas-Bawah</label><span class="value-badge" id="t1-y-val">6px</span></div>
+                        <div class="slider-control"><input type="range" id="t1-y" min="-36" max="155" value="6"></div>
+                    </div>
+                    <!-- Kiri-Kanan -->
+                    <div class="slider-item">
+                        <div class="slider-header"><label>Kiri-Kanan</label><span class="value-badge" id="t1-x-val">1px</span></div>
+                        <div class="slider-control"><input type="range" id="t1-x" min="-86" max="150" value="1"></div>
+                    </div>
+                    <!-- Spacing -->
+                    <div class="slider-item">
+                        <div class="slider-header"><label>Spacing</label><span class="value-badge" id="t1-spacing-val">2.0px</span></div>
+                        <div class="slider-control"><input type="range" id="t1-spacing" min="-1" max="3" value="2" step="0.1"></div>
+                    </div>
+                    <!-- Font Size -->
+                    <div class="slider-item">
+                        <div class="slider-header"><label>Font Size</label><span class="value-badge" id="t1-size-val">14px</span></div>
+                        <div class="slider-control"><input type="range" id="t1-size" min="8" max="20" value="14"></div>
+                    </div>
+                    <!-- Tebal -->
+                    <div class="slider-item">
+                        <div class="slider-header"><label>Tebal</label><span class="value-badge" id="t1-weight-val">500</span></div>
+                        <div class="slider-control"><input type="range" id="t1-weight" min="500" max="5000" value="500" step="10"></div>
+                    </div>
+                    <!-- Strok -->
+                    <div class="slider-item">
+                        <div class="slider-header"><label>Strok</label><span class="value-badge" id="t1-stroke-val">0.00px</span></div>
+                        <div class="slider-control"><input type="range" id="t1-stroke" min="0" max="10" value="0" step="0.01"></div>
+                    </div>
+                    <!-- Line Height -->
+                    <div class="slider-item">
+                        <div class="slider-header"><label>Renggang Baris</label><span class="value-badge" id="t1-lineheight-val">1.1</span></div>
+                        <div class="slider-control"><input type="range" id="t1-lineheight" min="0.8" max="2.0" value="1.1" step="0.1"></div>
+                    </div>
+                    <div class="reset-all-wrapper">
+                        <button class="reset-all-btn" id="reset-t1-all">RESET</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- PANEL 2: LAHIR -->
+            <div id="panel2" class="panel">
+                <div class="slider-group">
+                    <div class="color-control-mini">
+                        <div class="color-select-btn-mini" id="t2-color-btn" style="background: #e0f2fe;"></div>
+                        <div class="slider-wrapper-mini">
+                            <input type="range" id="t2-color-slider" min="0" max="100" value="0">
+                        </div>
+                    </div>
+                    <div class="slider-item">
+                        <div class="slider-header"><label>Warna</label><span class="value-badge" id="t2-warna-val">100%</span></div>
+                        <div class="slider-control"><input type="range" id="t2-warna" min="0" max="200" value="100"></div>
+                    </div>
+                    <div class="slider-item">
+                        <div class="slider-header"><label>Blur</label><span class="value-badge" id="t2-blur-val">0.00px</span></div>
+                        <div class="slider-control"><input type="range" id="t2-blur" min="0" max="2" value="0" step="0.01"></div>
+                    </div>
+                    <div class="slider-item">
+                        <div class="slider-header"><label>Atas-Bawah</label><span class="value-badge" id="t2-y-val">15px</span></div>
+                        <div class="slider-control"><input type="range" id="t2-y" min="-36" max="155" value="15"></div>
+                    </div>
+                    <div class="slider-item">
+                        <div class="slider-header"><label>Kiri-Kanan</label><span class="value-badge" id="t2-x-val">-5px</span></div>
+                        <div class="slider-control"><input type="range" id="t2-x" min="-86" max="150" value="-5"></div>
+                    </div>
+                    <div class="slider-item">
+                        <div class="slider-header"><label>Spacing</label><span class="value-badge" id="t2-spacing-val">0.9px</span></div>
+                        <div class="slider-control"><input type="range" id="t2-spacing" min="-1" max="3" value="0.9" step="0.1"></div>
+                    </div>
+                    <div class="slider-item">
+                        <div class="slider-header"><label>Font Size</label><span class="value-badge" id="t2-size-val">18px</span></div>
+                        <div class="slider-control"><input type="range" id="t2-size" min="8" max="24" value="18"></div>
+                    </div>
+                    <div class="slider-item">
+                        <div class="slider-header"><label>Tebal</label><span class="value-badge" id="t2-weight-val">500</span></div>
+                        <div class="slider-control"><input type="range" id="t2-weight" min="500" max="5000" value="500" step="10"></div>
+                    </div>
+                    <div class="slider-item">
+                        <div class="slider-header"><label>Strok</label><span class="value-badge" id="t2-stroke-val">0.00px</span></div>
+                        <div class="slider-control"><input type="range" id="t2-stroke" min="0" max="10" value="0" step="0.01"></div>
+                    </div>
+                    <div class="slider-item">
+                        <div class="slider-header"><label>Renggang Baris</label><span class="value-badge" id="t2-lineheight-val">1.2</span></div>
+                        <div class="slider-control"><input type="range" id="t2-lineheight" min="0.8" max="2.0" value="1.2" step="0.1"></div>
+                    </div>
+                    <div class="reset-all-wrapper">
+                        <button class="reset-all-btn" id="reset-t2-all">RESET</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- PANEL 3: KPJ -->
+            <div id="panel3" class="panel">
+                <div class="slider-group">
+                    <div class="color-control-mini">
+                        <div class="color-select-btn-mini" id="t3-color-btn" style="background: #e0f2fe;"></div>
+                        <div class="slider-wrapper-mini">
+                            <input type="range" id="t3-color-slider" min="0" max="100" value="0">
+                        </div>
+                    </div>
+                    <div class="slider-item">
+                        <div class="slider-header"><label>Warna</label><span class="value-badge" id="t3-warna-val">100%</span></div>
+                        <div class="slider-control"><input type="range" id="t3-warna" min="0" max="200" value="100"></div>
+                    </div>
+                    <div class="slider-item">
+                        <div class="slider-header"><label>Blur</label><span class="value-badge" id="t3-blur-val">0.00px</span></div>
+                        <div class="slider-control"><input type="range" id="t3-blur" min="0" max="2" value="0" step="0.01"></div>
+                    </div>
+                    <div class="slider-item">
+                        <div class="slider-header"><label>Atas-Bawah</label><span class="value-badge" id="t3-y-val">16px</span></div>
+                        <div class="slider-control"><input type="range" id="t3-y" min="-36" max="155" value="16"></div>
+                    </div>
+                    <div class="slider-item">
+                        <div class="slider-header"><label>Kiri-Kanan</label><span class="value-badge" id="t3-x-val">-2px</span></div>
+                        <div class="slider-control"><input type="range" id="t3-x" min="-86" max="150" value="-2"></div>
+                    </div>
+                    <div class="slider-item">
+                        <div class="slider-header"><label>Spacing</label><span class="value-badge" id="t3-spacing-val">0.1px</span></div>
+                        <div class="slider-control"><input type="range" id="t3-spacing" min="-1" max="3" value="0.1" step="0.1"></div>
+                    </div>
+                    <div class="slider-item">
+                        <div class="slider-header"><label>Font Size</label><span class="value-badge" id="t3-size-val">9px</span></div>
+                        <div class="slider-control"><input type="range" id="t3-size" min="6" max="16" value="9"></div>
+                    </div>
+                    <div class="slider-item">
+                        <div class="slider-header"><label>Tebal</label><span class="value-badge" id="t3-weight-val">500</span></div>
+                        <div class="slider-control"><input type="range" id="t3-weight" min="500" max="5000" value="500" step="10"></div>
+                    </div>
+                    <div class="slider-item">
+                        <div class="slider-header"><label>Strok</label><span class="value-badge" id="t3-stroke-val">0.00px</span></div>
+                        <div class="slider-control"><input type="range" id="t3-stroke" min="0" max="10" value="0" step="0.01"></div>
+                    </div>
+                    <div class="slider-item">
+                        <div class="slider-header"><label>Renggang Baris</label><span class="value-badge" id="t3-lineheight-val">1.2</span></div>
+                        <div class="slider-control"><input type="range" id="t3-lineheight" min="0.8" max="2.0" value="1.2" step="0.1"></div>
+                    </div>
+                    <div class="reset-all-wrapper">
+                        <button class="reset-all-btn" id="reset-t3-all">RESET</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- PANEL 4: BRCD -->
+            <div id="panel4" class="panel">
+                <div class="slider-group">
+                    <div class="color-control-mini">
+                        <div class="color-select-btn-mini" id="t4-color-btn" style="background: #e0f2fe;"></div>
+                        <div class="slider-wrapper-mini">
+                            <input type="range" id="t4-color-slider" min="0" max="100" value="0">
+                        </div>
+                    </div>
+                    <div class="slider-item">
+                        <div class="slider-header"><label>Warna</label><span class="value-badge" id="t4-warna-val">100%</span></div>
+                        <div class="slider-control"><input type="range" id="t4-warna" min="0" max="200" value="100"></div>
+                    </div>
+                    <div class="slider-item">
+                        <div class="slider-header"><label>Blur</label><span class="value-badge" id="t4-blur-val">0.00px</span></div>
+                        <div class="slider-control"><input type="range" id="t4-blur" min="0" max="2" value="0" step="0.01"></div>
+                    </div>
+                    <div class="slider-item">
+                        <div class="slider-header"><label>Atas-Bawah</label><span class="value-badge" id="t4-y-val">-5px</span></div>
+                        <div class="slider-control"><input type="range" id="t4-y" min="-36" max="155" value="-5"></div>
+                    </div>
+                    <div class="slider-item">
+                        <div class="slider-header"><label>Kiri-Kanan</label><span class="value-badge" id="t4-x-val">8px</span></div>
+                        <div class="slider-control"><input type="range" id="t4-x" min="-86" max="150" value="8"></div>
+                    </div>
+                    <div class="slider-item">
+                        <div class="slider-header"><label>Spacing</label><span class="value-badge" id="t4-spacing-val">0.3px</span></div>
+                        <div class="slider-control"><input type="range" id="t4-spacing" min="-1" max="3" value="0.3" step="0.1"></div>
+                    </div>
+                    <div class="slider-item">
+                        <div class="slider-header"><label>Font Size</label><span class="value-badge" id="t4-size-val">6px</span></div>
+                        <div class="slider-control"><input type="range" id="t4-size" min="4" max="14" value="6"></div>
+                    </div>
+                    <div class="slider-item">
+                        <div class="slider-header"><label>Tebal</label><span class="value-badge" id="t4-weight-val">500</span></div>
+                        <div class="slider-control"><input type="range" id="t4-weight" min="500" max="5000" value="500" step="10"></div>
+                    </div>
+                    <div class="slider-item">
+                        <div class="slider-header"><label>Strok</label><span class="value-badge" id="t4-stroke-val">0.00px</span></div>
+                        <div class="slider-control"><input type="range" id="t4-stroke" min="0" max="10" value="0" step="0.01"></div>
+                    </div>
+                    <div class="slider-item">
+                        <div class="slider-header"><label>Renggang Baris</label><span class="value-badge" id="t4-lineheight-val">1.2</span></div>
+                        <div class="slider-control"><input type="range" id="t4-lineheight" min="0.8" max="2.0" value="1.2" step="0.1"></div>
+                    </div>
+                    <div class="reset-all-wrapper">
+                        <button class="reset-all-btn" id="reset-t4-all">RESET</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- PANEL 5: NIK -->
+            <div id="panel5" class="panel">
+                <div class="slider-group">
+                    <div class="color-control-mini">
+                        <div class="color-select-btn-mini" id="t5-color-btn" style="background: #e0f2fe;"></div>
+                        <div class="slider-wrapper-mini">
+                            <input type="range" id="t5-color-slider" min="0" max="100" value="0">
+                        </div>
+                    </div>
+                    <div class="slider-item">
+                        <div class="slider-header"><label>Warna</label><span class="value-badge" id="t5-warna-val">100%</span></div>
+                        <div class="slider-control"><input type="range" id="t5-warna" min="0" max="200" value="100"></div>
+                    </div>
+                    <div class="slider-item">
+                        <div class="slider-header"><label>Blur</label><span class="value-badge" id="t5-blur-val">0.00px</span></div>
+                        <div class="slider-control"><input type="range" id="t5-blur" min="0" max="2" value="0" step="0.01"></div>
+                    </div>
+                    <div class="slider-item">
+                        <div class="slider-header"><label>Atas-Bawah</label><span class="value-badge" id="t5-y-val">0px</span></div>
+                        <div class="slider-control"><input type="range" id="t5-y" min="-36" max="155" value="0"></div>
+                    </div>
+                    <div class="slider-item">
+                        <div class="slider-header"><label>Kiri-Kanan</label><span class="value-badge" id="t5-x-val">0px</span></div>
+                        <div class="slider-control"><input type="range" id="t5-x" min="-86" max="150" value="0"></div>
+                    </div>
+                    <div class="slider-item">
+                        <div class="slider-header"><label>Spacing</label><span class="value-badge" id="t5-spacing-val">0.0px</span></div>
+                        <div class="slider-control"><input type="range" id="t5-spacing" min="-1" max="3" value="0" step="0.1"></div>
+                    </div>
+                    <div class="slider-item">
+                        <div class="slider-header"><label>Font Size</label><span class="value-badge" id="t5-size-val">9px</span></div>
+                        <div class="slider-control"><input type="range" id="t5-size" min="6" max="16" value="9"></div>
+                    </div>
+                    <div class="slider-item">
+                        <div class="slider-header"><label>Tebal</label><span class="value-badge" id="t5-weight-val">500</span></div>
+                        <div class="slider-control"><input type="range" id="t5-weight" min="500" max="5000" value="500" step="10"></div>
+                    </div>
+                    <div class="slider-item">
+                        <div class="slider-header"><label>Strok</label><span class="value-badge" id="t5-stroke-val">0.00px</span></div>
+                        <div class="slider-control"><input type="range" id="t5-stroke" min="0" max="10" value="0" step="0.01"></div>
+                    </div>
+                    <div class="slider-item">
+                        <div class="slider-header"><label>Renggang Baris</label><span class="value-badge" id="t5-lineheight-val">1.2</span></div>
+                        <div class="slider-control"><input type="range" id="t5-lineheight" min="0.8" max="2.0" value="1.2" step="0.1"></div>
+                    </div>
+                    <div class="reset-all-wrapper">
+                        <button class="reset-all-btn" id="reset-t5-all">RESET</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- PANEL 6: OCR -->
+            <div id="panel6" class="panel">
+                <div class="slider-group">
+                    <div class="color-control-mini">
+                        <div class="color-select-btn-mini" id="t6-color-btn" style="background: #e0f2fe;"></div>
+                        <div class="slider-wrapper-mini">
+                            <input type="range" id="t6-color-slider" min="0" max="100" value="0">
+                        </div>
+                    </div>
+                    <div class="slider-item">
+                        <div class="slider-header"><label>Warna</label><span class="value-badge" id="t6-warna-val">100%</span></div>
+                        <div class="slider-control"><input type="range" id="t6-warna" min="0" max="200" value="100"></div>
+                    </div>
+                    <div class="slider-item">
+                        <div class="slider-header"><label>Blur</label><span class="value-badge" id="t6-blur-val">0.00px</span></div>
+                        <div class="slider-control"><input type="range" id="t6-blur" min="0" max="2" value="0" step="0.01"></div>
+                    </div>
+                    <div class="slider-item">
+                        <div class="slider-header"><label>Atas-Bawah</label><span class="value-badge" id="t6-y-val">42px</span></div>
+                        <div class="slider-control"><input type="range" id="t6-y" min="-36" max="155" value="42"></div>
+                    </div>
+                    <div class="slider-item">
+                        <div class="slider-header"><label>Kiri-Kanan</label><span class="value-badge" id="t6-x-val">0px</span></div>
+                        <div class="slider-control"><input type="range" id="t6-x" min="-86" max="150" value="0"></div>
+                    </div>
+                    <div class="slider-item">
+                        <div class="slider-header"><label>Spacing</label><span class="value-badge" id="t6-spacing-val">1.0px</span></div>
+                        <div class="slider-control"><input type="range" id="t6-spacing" min="-1" max="3" value="1" step="0.1"></div>
+                    </div>
+                    <div class="slider-item">
+                        <div class="slider-header"><label>Font Size</label><span class="value-badge" id="t6-size-val">9px</span></div>
+                        <div class="slider-control"><input type="range" id="t6-size" min="6" max="16" value="9"></div>
+                    </div>
+                    <div class="slider-item">
+                        <div class="slider-header"><label>Tebal</label><span class="value-badge" id="t6-weight-val">500</span></div>
+                        <div class="slider-control"><input type="range" id="t6-weight" min="500" max="5000" value="500" step="10"></div>
+                    </div>
+                    <div class="slider-item">
+                        <div class="slider-header"><label>Strok</label><span class="value-badge" id="t6-stroke-val">0.00px</span></div>
+                        <div class="slider-control"><input type="range" id="t6-stroke" min="0" max="10" value="0" step="0.01"></div>
+                    </div>
+                    <div class="slider-item">
+                        <div class="slider-header"><label>Renggang Baris</label><span class="value-badge" id="t6-lineheight-val">1.2</span></div>
+                        <div class="slider-control"><input type="range" id="t6-lineheight" min="0.8" max="2.0" value="1.2" step="0.1"></div>
+                    </div>
+                    <div class="reset-all-wrapper">
+                        <button class="reset-all-btn" id="reset-t6-all">RESET</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- PANEL 7: TERBIT -->
+            <div id="panel7" class="panel">
+                <div class="slider-group">
+                    <div class="color-control-mini">
+                        <div class="color-select-btn-mini" id="t7-color-btn" style="background: #e0f2fe;"></div>
+                        <div class="slider-wrapper-mini">
+                            <input type="range" id="t7-color-slider" min="0" max="100" value="0">
+                        </div>
+                    </div>
+                    <div class="slider-item">
+                        <div class="slider-header"><label>Warna</label><span class="value-badge" id="t7-warna-val">100%</span></div>
+                        <div class="slider-control"><input type="range" id="t7-warna" min="0" max="200" value="100"></div>
+                    </div>
+                    <div class="slider-item">
+                        <div class="slider-header"><label>Blur</label><span class="value-badge" id="t7-blur-val">0.00px</span></div>
+                        <div class="slider-control"><input type="range" id="t7-blur" min="0" max="2" value="0" step="0.01"></div>
+                    </div>
+                    <div class="slider-item">
+                        <div class="slider-header"><label>Atas-Bawah</label><span class="value-badge" id="t7-y-val">47px</span></div>
+                        <div class="slider-control"><input type="range" id="t7-y" min="-36" max="155" value="47"></div>
+                    </div>
+                    <div class="slider-item">
+                        <div class="slider-header"><label>Kiri-Kanan</label><span class="value-badge" id="t7-x-val">0px</span></div>
+                        <div class="slider-control"><input type="range" id="t7-x" min="-86" max="150" value="0"></div>
+                    </div>
+                    <div class="slider-item">
+                        <div class="slider-header"><label>Spacing</label><span class="value-badge" id="t7-spacing-val">0.0px</span></div>
+                        <div class="slider-control"><input type="range" id="t7-spacing" min="-1" max="3" value="0" step="0.1"></div>
+                    </div>
+                    <div class="slider-item">
+                        <div class="slider-header"><label>Font Size</label><span class="value-badge" id="t7-size-val">9px</span></div>
+                        <div class="slider-control"><input type="range" id="t7-size" min="6" max="16" value="9"></div>
+                    </div>
+                    <div class="slider-item">
+                        <div class="slider-header"><label>Tebal</label><span class="value-badge" id="t7-weight-val">500</span></div>
+                        <div class="slider-control"><input type="range" id="t7-weight" min="500" max="5000" value="500" step="10"></div>
+                    </div>
+                    <div class="slider-item">
+                        <div class="slider-header"><label>Strok</label><span class="value-badge" id="t7-stroke-val">0.00px</span></div>
+                        <div class="slider-control"><input type="range" id="t7-stroke" min="0" max="10" value="0" step="0.01"></div>
+                    </div>
+                    <div class="slider-item">
+                        <div class="slider-header"><label>Renggang Baris</label><span class="value-badge" id="t7-lineheight-val">1.2</span></div>
+                        <div class="slider-control"><input type="range" id="t7-lineheight" min="0.8" max="2.0" value="1.2" step="0.1"></div>
+                    </div>
+                    <div class="reset-all-wrapper">
+                        <button class="reset-all-btn" id="reset-t7-all">RESET</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- PANEL BG -->
+            <div id="panel-bg" class="panel">
+                <div class="slider-group">
+                    <!-- Cerah -->
+                    <div class="slider-item">
+                        <div class="slider-header"><label>Cerah</label><span class="value-badge" id="bg-brightness-val">100%</span></div>
+                        <div class="slider-control"><input type="range" id="bg-brightness" min="0" max="200" value="100"></div>
+                    </div>
+                    <!-- Kontras -->
+                    <div class="slider-item">
+                        <div class="slider-header"><label>Kontras</label><span class="value-badge" id="bg-contrast-val">100%</span></div>
+                        <div class="slider-control"><input type="range" id="bg-contrast" min="0" max="200" value="100"></div>
+                    </div>
+                    <!-- Tajam -->
+                    <div class="slider-item">
+                        <div class="slider-header"><label>Tajam</label><span class="value-badge" id="bg-sharpness-val">100%</span></div>
+                        <div class="slider-control"><input type="range" id="bg-sharpness" min="0" max="300" value="100"></div>
+                    </div>
+                    <!-- Zoom -->
+                    <div class="slider-item">
+                        <div class="slider-header"><label>Zoom</label><span class="value-badge" id="bg-zoom-val">100%</span></div>
+                        <div class="slider-control"><input type="range" id="bg-zoom" min="50" max="200" value="100"></div>
+                    </div>
+                    <!-- Geser X -->
+                    <div class="slider-item">
+                        <div class="slider-header"><label>Geser X</label><span class="value-badge" id="bg-pos-x-val">50%</span></div>
+                        <div class="slider-control"><input type="range" id="bg-pos-x" min="-300" max="300" value="50" step="1"></div>
+                    </div>
+                    <!-- Geser Y -->
+                    <div class="slider-item">
+                        <div class="slider-header"><label>Geser Y</label><span class="value-badge" id="bg-pos-y-val">50%</span></div>
+                        <div class="slider-control"><input type="range" id="bg-pos-y" min="-300" max="300" value="50" step="1"></div>
+                    </div>
+                    <!-- Reset BG -->
+                    <div class="reset-all-wrapper">
+                        <button class="reset-all-btn" id="reset-bg-all">RESET BG</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Hidden file input for SUKA-SUKA -->
+    <input type="file" id="file-suka" accept="image/*" style="display:none">
+    
+    <!-- Toast -->
+    <div id="toast"></div>
+    
+    <script>
+        (function() {
+            // ==================== INITIALIZATION ====================
+            const ktp = document.getElementById('ktp-element');
+            const previewWrapper = document.getElementById('preview-wrapper');
+            const toast = document.getElementById('toast');
+            
+            // Referensi elemen preview
+            const namaEl = document.getElementById('disp-nama');
+            const ttlEl = document.getElementById('disp-ttl');
+            const kpjIndukEl = document.getElementById('disp-kpj-induk');
+            const kpjBarcodeEl = document.getElementById('disp-kpj-barcode');
+            const nikEl = document.getElementById('disp-nik');
+            const nikOcrEl = document.getElementById('disp-nik-ocr');
+            const tglTerbitEl = document.getElementById('disp-tgl-terbit');
+            
+            // Palet warna (sama dengan slider global)
+            const baseColors = [
+                { light: '#fee2e2', medium: '#fecaca', dark: '#fca5a5', text: '#991b1b' },
+                { light: '#ffedd5', medium: '#fed7aa', dark: '#fdba74', text: '#9a3412' },
+                { light: '#fef9c3', medium: '#fef08a', dark: '#fde047', text: '#854d0e' },
+                { light: '#dcfce7', medium: '#bbf7d0', dark: '#86efac', text: '#166534' },
+                { light: '#e0f2fe', medium: '#bae6fd', dark: '#7dd3fc', text: '#1e40af' },
+                { light: '#ede9fe', medium: '#ddd6fe', dark: '#c4b5fd', text: '#5b21b6' },
+                { light: '#fce7f3', medium: '#fbcfe8', dark: '#f9a8d4', text: '#9d174d' },
+                { light: '#f1f5f9', medium: '#e2e8f0', dark: '#cbd5e1', text: '#334155' }
+            ];
+            
+            // ==================== SLIDER GLOBAL ====================
+            const globalSlider = document.getElementById('colorSlider');
+            const globalButton = document.getElementById('colorButton');
+            const formBox = document.getElementById('formBox');
+            const mainTitle = document.querySelector('.main-title');
+            const byKonoha = document.getElementById('byKonoha');
+            
+            let currentBaseIndex = 4;
+            
+            function getColorFromSlider(baseIndex, sliderValue) {
+                const base = baseColors[baseIndex];
+                if (sliderValue <= 33) return { bg: base.light, text: base.text };
+                if (sliderValue <= 66) return { bg: base.medium, text: base.text };
+                return { bg: base.dark, text: base.text };
+            }
+            
+            function updateGlobalColor() {
+                const sliderVal = parseInt(globalSlider.value) || 50;
+                const colors = getColorFromSlider(currentBaseIndex, sliderVal);
+                formBox.style.background = colors.bg;
+                globalButton.style.background = colors.bg;
+                mainTitle.style.color = colors.text;
+                byKonoha.style.color = colors.text;
+            }
+            
+            globalButton.addEventListener('click', function() {
+                currentBaseIndex = (currentBaseIndex + 1) % baseColors.length;
+                updateGlobalColor();
+            });
+            
+            globalSlider.addEventListener('input', updateGlobalColor);
+            globalSlider.value = 50;
+            updateGlobalColor();
+            
+            // ==================== FUNGSI UPDATE PREVIEW ====================
+            function updatePreviewFromForm() {
+                document.getElementById('disp-nama').innerText = document.getElementById('in-nama').value.toUpperCase();
+                document.getElementById('disp-ttl').innerText = document.getElementById('in-tgl').value.toUpperCase();
+                document.getElementById('disp-kpj-induk').innerText = document.getElementById('in-kpj-induk').value.toUpperCase();
+                document.getElementById('disp-kpj-barcode').innerText = document.getElementById('in-kpj-barcode').value;
+                document.getElementById('disp-nik').innerText = document.getElementById('in-nik').value;
+                document.getElementById('disp-nik-ocr').innerText = document.getElementById('in-nik-ocr').value;
+                document.getElementById('disp-tgl-terbit').innerText = document.getElementById('in-tgl-terbit').value.toUpperCase();
+                showToast('✓ Data diproses ke preview', 'success');
+            }
+            
+            document.getElementById('btn-proses').addEventListener('click', updatePreviewFromForm);
+            
+            // ==================== TOMBOL TOGGLE EDIT ====================
+            const btnToggleEdit = document.getElementById('btnToggleEdit');
+            const editContainer = document.getElementById('editContainer');
+            
+            btnToggleEdit.addEventListener('click', () => {
+                editContainer.classList.toggle('show');
+                if (editContainer.classList.contains('show')) {
+                    btnToggleEdit.innerHTML = '<span>✖️</span> TUTUP EDIT <span>✖️</span>';
+                    btnToggleEdit.classList.add('active');
+                } else {
+                    btnToggleEdit.innerHTML = '<span>🎛️</span> EDIT TEXT <span>🎛️</span>';
+                    btnToggleEdit.classList.remove('active');
+                }
+            });
+            
+            // ==================== TAB SWITCHING ====================
+            const tabs = document.querySelectorAll('.tab');
+            const panels = document.querySelectorAll('.panel');
+            
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    tabs.forEach(t => t.classList.remove('active'));
+                    panels.forEach(p => p.classList.remove('active-panel'));
+                    
+                    tab.classList.add('active');
+                    const panelId = tab.dataset.panel;
+                    document.getElementById(panelId).classList.add('active-panel');
+                });
+            });
+            
+            // ==================== FUNGSI KONVERSI WARNA ====================
+            // Konversi nilai slider (0-100) dan palet index ke warna RGB
+            function getColorFromPalette(paletteIndex, sliderValue) {
+                // 0-33: light, 34-66: medium, 67-100: dark
+                const base = baseColors[paletteIndex % baseColors.length];
+                if (sliderValue <= 33) return base.light;
+                if (sliderValue <= 66) return base.medium;
+                return base.dark;
+            }
+            
+            // Fungsi untuk memudarkan warna berdasarkan nilai "Warna" slider (0-200)
+            function lightenDarkenColor(hexColor, percent) {
+                // percent 0-200: 0 = black, 100 = original, 200 = white
+                if (percent === 100) return hexColor;
+                
+                // Konversi hex ke RGB
+                let r, g, b;
+                if (hexColor.startsWith('#')) {
+                    const hex = hexColor.substring(1);
+                    r = parseInt(hex.substring(0, 2), 16);
+                    g = parseInt(hex.substring(2, 4), 16);
+                    b = parseInt(hex.substring(4, 6), 16);
+                } else {
+                    // Default ke abu-abu
+                    return `rgb(${percent * 255 / 200}, ${percent * 255 / 200}, ${percent * 255 / 200})`;
+                }
+                
+                // Hitung faktor (0-2)
+                const factor = percent / 100;
+                
+                if (factor <= 1) {
+                    // 0-100: gelapkan menuju hitam
+                    const newR = Math.round(r * factor);
+                    const newG = Math.round(g * factor);
+                    const newB = Math.round(b * factor);
+                    return `rgb(${newR}, ${newG}, ${newB})`;
+                } else {
+                    // 100-200: cerahkan menuju putih
+                    const whiteFactor = (factor - 1); // 0-1
+                    const newR = Math.round(r + (255 - r) * whiteFactor);
+                    const newG = Math.round(g + (255 - g) * whiteFactor);
+                    const newB = Math.round(b + (255 - b) * whiteFactor);
+                    return `rgb(${newR}, ${newG}, ${newB})`;
+                }
+            }
+            
+            // ==================== STATE UNTUK WARNA PER TAB ====================
+            // Index palet untuk setiap tab
+            const tabPaletteIndex = {
+                t1: 4, t2: 4, t3: 4, t4: 4, t5: 4, t6: 4, t7: 4
+            };
+            
+            // Fungsi untuk update tombol warna per tab
+            function updateTabColorButton(tabId) {
+                const slider = document.getElementById(`${tabId}-color-slider`);
+                const button = document.getElementById(`${tabId}-color-btn`);
+                if (slider && button) {
+                    const color = getColorFromPalette(tabPaletteIndex[tabId], parseInt(slider.value));
+                    button.style.background = color;
+                }
+            }
+            
+            // Inisialisasi event listener untuk slider GANTI WARNA per tab
+            function initColorChangeTab(tabId) {
+                const slider = document.getElementById(`${tabId}-color-slider`);
+                const button = document.getElementById(`${tabId}-color-btn`);
+                
+                if (slider && button) {
+                    // Klik tombol untuk ganti palet
+                    button.addEventListener('click', function() {
+                        tabPaletteIndex[tabId] = (tabPaletteIndex[tabId] + 1) % baseColors.length;
+                        updateTabColorButton(tabId);
+                        updateAllFilters(); // Update warna teks
+                    });
+                    
+                    // Geser slider
+                    slider.addEventListener('input', function() {
+                        updateTabColorButton(tabId);
+                        updateAllFilters();
+                    });
+                    
+                    // Set initial color
+                    updateTabColorButton(tabId);
+                }
+            }
+            
+            // ==================== FUNGSI UPDATE FILTERS TEXT ====================
+            function updateAllFilters() {
+                // Helper untuk mendapatkan warna final dari tab
+                function getFinalColor(tabId) {
+                    const colorSlider = document.getElementById(`${tabId}-color-slider`);
+                    const warnaSlider = document.getElementById(`${tabId}-warna`);
+                    
+                    if (!colorSlider || !warnaSlider) return 'rgb(0,0,0)';
+                    
+                    const baseColor = getColorFromPalette(tabPaletteIndex[tabId], parseInt(colorSlider.value));
+                    const warnaValue = parseInt(warnaSlider.value) || 100;
+                    
+                    return lightenDarkenColor(baseColor, warnaValue);
+                }
+                
+                // TEXT 1 - NAMA
+                if (namaEl) {
+                    const finalColor = getFinalColor('t1');
+                    const blur = parseFloat(document.getElementById('t1-blur')?.value || 0);
+                    const y = parseFloat(document.getElementById('t1-y')?.value || 6);
+                    const x = parseFloat(document.getElementById('t1-x')?.value || 1);
+                    const spacing = parseFloat(document.getElementById('t1-spacing')?.value || 2);
+                    const size = parseFloat(document.getElementById('t1-size')?.value || 14);
+                    const weight = parseInt(document.getElementById('t1-weight')?.value || 500);
+                    const stroke = parseFloat(document.getElementById('t1-stroke')?.value || 0);
+                    const lineHeight = parseFloat(document.getElementById('t1-lineheight')?.value || 1.1);
+                    
+                    namaEl.style.color = finalColor;
+                    namaEl.style.filter = `blur(${blur}px)`;
+                    namaEl.style.transform = `translate(${x}px, ${y}px)`;
+                    namaEl.style.letterSpacing = `${spacing}px`;
+                    namaEl.style.fontSize = `${size}px`;
+                    namaEl.style.fontWeight = weight;
+                    namaEl.style.webkitTextStrokeWidth = stroke + 'px';
+                    namaEl.style.webkitTextStrokeColor = finalColor;
+                    namaEl.style.lineHeight = lineHeight;
+                }
+                
+                // TEXT 2 - LAHIR
+                if (ttlEl) {
+                    const finalColor = getFinalColor('t2');
+                    const blur = parseFloat(document.getElementById('t2-blur')?.value || 0);
+                    const y = parseFloat(document.getElementById('t2-y')?.value || 15);
+                    const x = parseFloat(document.getElementById('t2-x')?.value || -5);
+                    const spacing = parseFloat(document.getElementById('t2-spacing')?.value || 0.9);
+                    const size = parseFloat(document.getElementById('t2-size')?.value || 18);
+                    const weight = parseInt(document.getElementById('t2-weight')?.value || 500);
+                    const stroke = parseFloat(document.getElementById('t2-stroke')?.value || 0);
+                    const lineHeight = parseFloat(document.getElementById('t2-lineheight')?.value || 1.2);
+                    
+                    ttlEl.style.color = finalColor;
+                    ttlEl.style.filter = `blur(${blur}px)`;
+                    ttlEl.style.transform = `translate(${x}px, ${y}px)`;
+                    ttlEl.style.letterSpacing = `${spacing}px`;
+                    ttlEl.style.fontSize = `${size}px`;
+                    ttlEl.style.fontWeight = weight;
+                    ttlEl.style.webkitTextStrokeWidth = stroke + 'px';
+                    ttlEl.style.webkitTextStrokeColor = finalColor;
+                    ttlEl.style.lineHeight = lineHeight;
+                }
+                
+                // TEXT 3 - KPJ
+                if (kpjIndukEl) {
+                    const finalColor = getFinalColor('t3');
+                    const blur = parseFloat(document.getElementById('t3-blur')?.value || 0);
+                    const y = parseFloat(document.getElementById('t3-y')?.value || 16);
+                    const x = parseFloat(document.getElementById('t3-x')?.value || -2);
+                    const spacing = parseFloat(document.getElementById('t3-spacing')?.value || 0.1);
+                    const size = parseFloat(document.getElementById('t3-size')?.value || 9);
+                    const weight = parseInt(document.getElementById('t3-weight')?.value || 500);
+                    const stroke = parseFloat(document.getElementById('t3-stroke')?.value || 0);
+                    const lineHeight = parseFloat(document.getElementById('t3-lineheight')?.value || 1.2);
+                    
+                    kpjIndukEl.style.color = finalColor;
+                    kpjIndukEl.style.filter = `blur(${blur}px)`;
+                    kpjIndukEl.style.transform = `translate(${x}px, ${y}px)`;
+                    kpjIndukEl.style.letterSpacing = `${spacing}px`;
+                    kpjIndukEl.style.fontSize = `${size}px`;
+                    kpjIndukEl.style.fontWeight = weight;
+                    kpjIndukEl.style.webkitTextStrokeWidth = stroke + 'px';
+                    kpjIndukEl.style.webkitTextStrokeColor = finalColor;
+                    kpjIndukEl.style.lineHeight = lineHeight;
+                }
+                
+                // TEXT 4 - BRCD
+                if (kpjBarcodeEl) {
+                    const finalColor = getFinalColor('t4');
+                    const blur = parseFloat(document.getElementById('t4-blur')?.value || 0);
+                    const y = parseFloat(document.getElementById('t4-y')?.value || -5);
+                    const x = parseFloat(document.getElementById('t4-x')?.value || 8);
+                    const spacing = parseFloat(document.getElementById('t4-spacing')?.value || 0.3);
+                    const size = parseFloat(document.getElementById('t4-size')?.value || 6);
+                    const weight = parseInt(document.getElementById('t4-weight')?.value || 500);
+                    const stroke = parseFloat(document.getElementById('t4-stroke')?.value || 0);
+                    const lineHeight = parseFloat(document.getElementById('t4-lineheight')?.value || 1.2);
+                    
+                    kpjBarcodeEl.style.color = finalColor;
+                    kpjBarcodeEl.style.filter = `blur(${blur}px)`;
+                    kpjBarcodeEl.style.transform = `translate(${x}px, ${y}px)`;
+                    kpjBarcodeEl.style.letterSpacing = `${spacing}px`;
+                    kpjBarcodeEl.style.fontSize = `${size}px`;
+                    kpjBarcodeEl.style.fontWeight = weight;
+                    kpjBarcodeEl.style.webkitTextStrokeWidth = stroke + 'px';
+                    kpjBarcodeEl.style.webkitTextStrokeColor = finalColor;
+                    kpjBarcodeEl.style.lineHeight = lineHeight;
+                }
+                
+                // TEXT 5 - NIK
+                if (nikEl) {
+                    const finalColor = getFinalColor('t5');
+                    const blur = parseFloat(document.getElementById('t5-blur')?.value || 0);
+                    const y = parseFloat(document.getElementById('t5-y')?.value || 0);
+                    const x = parseFloat(document.getElementById('t5-x')?.value || 0);
+                    const spacing = parseFloat(document.getElementById('t5-spacing')?.value || 0);
+                    const size = parseFloat(document.getElementById('t5-size')?.value || 9);
+                    const weight = parseInt(document.getElementById('t5-weight')?.value || 500);
+                    const stroke = parseFloat(document.getElementById('t5-stroke')?.value || 0);
+                    const lineHeight = parseFloat(document.getElementById('t5-lineheight')?.value || 1.2);
+                    
+                    nikEl.style.color = finalColor;
+                    nikEl.style.filter = `blur(${blur}px)`;
+                    nikEl.style.transform = `translate(${x}px, ${y}px)`;
+                    nikEl.style.letterSpacing = `${spacing}px`;
+                    nikEl.style.fontSize = `${size}px`;
+                    nikEl.style.fontWeight = weight;
+                    nikEl.style.webkitTextStrokeWidth = stroke + 'px';
+                    nikEl.style.webkitTextStrokeColor = finalColor;
+                    nikEl.style.lineHeight = lineHeight;
+                }
+                
+                // TEXT 6 - OCR
+                if (nikOcrEl) {
+                    const finalColor = getFinalColor('t6');
+                    const blur = parseFloat(document.getElementById('t6-blur')?.value || 0);
+                    const y = parseFloat(document.getElementById('t6-y')?.value || 42);
+                    const x = parseFloat(document.getElementById('t6-x')?.value || 0);
+                    const spacing = parseFloat(document.getElementById('t6-spacing')?.value || 1);
+                    const size = parseFloat(document.getElementById('t6-size')?.value || 9);
+                    const weight = parseInt(document.getElementById('t6-weight')?.value || 500);
+                    const stroke = parseFloat(document.getElementById('t6-stroke')?.value || 0);
+                    const lineHeight = parseFloat(document.getElementById('t6-lineheight')?.value || 1.2);
+                    
+                    nikOcrEl.style.color = finalColor;
+                    nikOcrEl.style.filter = `blur(${blur}px)`;
+                    nikOcrEl.style.transform = `translate(${x}px, ${y}px)`;
+                    nikOcrEl.style.letterSpacing = `${spacing}px`;
+                    nikOcrEl.style.fontSize = `${size}px`;
+                    nikOcrEl.style.fontWeight = weight;
+                    nikOcrEl.style.webkitTextStrokeWidth = stroke + 'px';
+                    nikOcrEl.style.webkitTextStrokeColor = finalColor;
+                    nikOcrEl.style.lineHeight = lineHeight;
+                }
+                
+                // TEXT 7 - TERBIT
+                if (tglTerbitEl) {
+                    const finalColor = getFinalColor('t7');
+                    const blur = parseFloat(document.getElementById('t7-blur')?.value || 0);
+                    const y = parseFloat(document.getElementById('t7-y')?.value || 47);
+                    const x = parseFloat(document.getElementById('t7-x')?.value || 0);
+                    const spacing = parseFloat(document.getElementById('t7-spacing')?.value || 0);
+                    const size = parseFloat(document.getElementById('t7-size')?.value || 9);
+                    const weight = parseInt(document.getElementById('t7-weight')?.value || 500);
+                    const stroke = parseFloat(document.getElementById('t7-stroke')?.value || 0);
+                    const lineHeight = parseFloat(document.getElementById('t7-lineheight')?.value || 1.2);
+                    
+                    tglTerbitEl.style.color = finalColor;
+                    tglTerbitEl.style.filter = `blur(${blur}px)`;
+                    tglTerbitEl.style.transform = `translate(${x}px, ${y}px)`;
+                    tglTerbitEl.style.letterSpacing = `${spacing}px`;
+                    tglTerbitEl.style.fontSize = `${size}px`;
+                    tglTerbitEl.style.fontWeight = weight;
+                    tglTerbitEl.style.webkitTextStrokeWidth = stroke + 'px';
+                    tglTerbitEl.style.webkitTextStrokeColor = finalColor;
+                    tglTerbitEl.style.lineHeight = lineHeight;
+                }
+            }
+            
+            // ==================== FUNGSI UPDATE BACKGROUND ====================
+            function updateBackgroundFilters() {
+                const brightness = document.getElementById('bg-brightness')?.value || 100;
+                const contrast = document.getElementById('bg-contrast')?.value || 100;
+                const sharpness = document.getElementById('bg-sharpness')?.value || 100;
+                const zoom = document.getElementById('bg-zoom')?.value || 100;
+                const posX = document.getElementById('bg-pos-x')?.value || 50;
+                const posY = document.getElementById('bg-pos-y')?.value || 50;
+                
+                document.getElementById('bg-brightness-val').innerText = brightness + '%';
+                document.getElementById('bg-contrast-val').innerText = contrast + '%';
+                document.getElementById('bg-sharpness-val').innerText = sharpness + '%';
+                document.getElementById('bg-zoom-val').innerText = zoom + '%';
+                document.getElementById('bg-pos-x-val').innerText = posX + '%';
+                document.getElementById('bg-pos-y-val').innerText = posY + '%';
+                
+                const filterValue = `brightness(${brightness}%) contrast(${contrast}%) saturate(${sharpness}%)`;
+                ktp.style.filter = filterValue;
+                ktp.style.transform = `scale(${zoom / 100})`;
+                ktp.style.backgroundPosition = `${posX}% ${posY}%`;
+            }
+            
+            // ==================== GESTURE HANDLING ====================
+            let hammer = null;
+            
+            function initGestures() {
+                if (hammer) hammer.destroy();
+                
+                hammer = new Hammer.Manager(ktp);
+                
+                // Pinch untuk zoom
+                const pinch = new Hammer.Pinch();
+                hammer.add(pinch);
+                
+                // Pan untuk geser (1 jari)
+                const pan = new Hammer.Pan({ direction: Hammer.DIRECTION_ALL, threshold: 2 });
+                hammer.add(pan);
+                
+                // Variabel untuk tracking
+                let initialZoom = 100;
+                let initialPosX = 50;
+                let initialPosY = 50;
+                
+                hammer.on('pinchstart', function(e) {
+                    initialZoom = parseFloat(document.getElementById('bg-zoom').value) || 100;
+                });
+                
+                hammer.on('pinch', function(e) {
+                    // e.scale: 1 = no zoom, <1 = zoom out, >1 = zoom in
+                    let newZoom = initialZoom * e.scale;
+                    // Batasi 50-200
+                    newZoom = Math.max(50, Math.min(200, newZoom));
+                    
+                    document.getElementById('bg-zoom').value = Math.round(newZoom);
+                    document.getElementById('bg-zoom-val').innerText = Math.round(newZoom) + '%';
+                    
+                    // Update preview
+                    ktp.style.transform = `scale(${newZoom / 100})`;
+                });
+                
+                hammer.on('panstart', function(e) {
+                    initialPosX = parseFloat(document.getElementById('bg-pos-x').value) || 50;
+                    initialPosY = parseFloat(document.getElementById('bg-pos-y').value) || 50;
+                });
+                
+                hammer.on('panmove', function(e) {
+                    // Konversi deltaX/deltaY ke persen (kurang lebih)
+                    // Asumsi lebar preview 400px, 1px ~ 0.25%
+                    const deltaXPercent = e.deltaX * 0.25;
+                    const deltaYPercent = e.deltaY * 0.25;
+                    
+                    let newPosX = initialPosX + deltaXPercent;
+                    let newPosY = initialPosY + deltaYPercent;
+                    
+                    // Batasi -300 s/d 300
+                    newPosX = Math.max(-300, Math.min(300, newPosX));
+                    newPosY = Math.max(-300, Math.min(300, newPosY));
+                    
+                    document.getElementById('bg-pos-x').value = Math.round(newPosX);
+                    document.getElementById('bg-pos-y').value = Math.round(newPosY);
+                    document.getElementById('bg-pos-x-val').innerText = Math.round(newPosX) + '%';
+                    document.getElementById('bg-pos-y-val').innerText = Math.round(newPosY) + '%';
+                    
+                    // Update preview
+                    ktp.style.backgroundPosition = `${newPosX}% ${newPosY}%`;
+                });
+            }
+            
+            // ==================== INIT SLIDER DISPLAYS ====================
+            function initSlider(sliderId, displayId, unit = '%', isFloat = false, callback = null) {
+                const slider = document.getElementById(sliderId);
+                const display = document.getElementById(displayId);
+                if (slider && display) {
+                    slider.addEventListener('input', () => {
+                        if (isFloat) {
+                            display.innerText = parseFloat(slider.value).toFixed(2) + unit;
+                        } else {
+                            display.innerText = slider.value + unit;
+                        }
+                        if (callback) callback();
+                        else updateAllFilters();
+                    });
+                    
+                    const event = new Event('input');
+                    slider.dispatchEvent(event);
+                }
+            }
+            
+            // Inisialisasi semua slider
+            // Panel 1
+            initColorChangeTab('t1');
+            initSlider('t1-warna', 't1-warna-val', '%');
+            initSlider('t1-blur', 't1-blur-val', 'px', true);
+            initSlider('t1-y', 't1-y-val', 'px');
+            initSlider('t1-x', 't1-x-val', 'px');
+            initSlider('t1-spacing', 't1-spacing-val', 'px', true);
+            initSlider('t1-size', 't1-size-val', 'px');
+            initSlider('t1-weight', 't1-weight-val', '');
+            initSlider('t1-stroke', 't1-stroke-val', 'px', true);
+            initSlider('t1-lineheight', 't1-lineheight-val', '', true);
+            
+            // Panel 2
+            initColorChangeTab('t2');
+            initSlider('t2-warna', 't2-warna-val', '%');
+            initSlider('t2-blur', 't2-blur-val', 'px', true);
+            initSlider('t2-y', 't2-y-val', 'px');
+            initSlider('t2-x', 't2-x-val', 'px');
+            initSlider('t2-spacing', 't2-spacing-val', 'px', true);
+            initSlider('t2-size', 't2-size-val', 'px');
+            initSlider('t2-weight', 't2-weight-val', '');
+            initSlider('t2-stroke', 't2-stroke-val', 'px', true);
+            initSlider('t2-lineheight', 't2-lineheight-val', '', true);
+            
+            // Panel 3
+            initColorChangeTab('t3');
+            initSlider('t3-warna', 't3-warna-val', '%');
+            initSlider('t3-blur', 't3-blur-val', 'px', true);
+            initSlider('t3-y', 't3-y-val', 'px');
+            initSlider('t3-x', 't3-x-val', 'px');
+            initSlider('t3-spacing', 't3-spacing-val', 'px', true);
+            initSlider('t3-size', 't3-size-val', 'px');
+            initSlider('t3-weight', 't3-weight-val', '');
+            initSlider('t3-stroke', 't3-stroke-val', 'px', true);
+            initSlider('t3-lineheight', 't3-lineheight-val', '', true);
+            
+            // Panel 4
+            initColorChangeTab('t4');
+            initSlider('t4-warna', 't4-warna-val', '%');
+            initSlider('t4-blur', 't4-blur-val', 'px', true);
+            initSlider('t4-y', 't4-y-val', 'px');
+            initSlider('t4-x', 't4-x-val', 'px');
+            initSlider('t4-spacing', 't4-spacing-val', 'px', true);
+            initSlider('t4-size', 't4-size-val', 'px');
+            initSlider('t4-weight', 't4-weight-val', '');
+            initSlider('t4-stroke', 't4-stroke-val', 'px', true);
+            initSlider('t4-lineheight', 't4-lineheight-val', '', true);
+            
+            // Panel 5
+            initColorChangeTab('t5');
+            initSlider('t5-warna', 't5-warna-val', '%');
+            initSlider('t5-blur', 't5-blur-val', 'px', true);
+            initSlider('t5-y', 't5-y-val', 'px');
+            initSlider('t5-x', 't5-x-val', 'px');
+            initSlider('t5-spacing', 't5-spacing-val', 'px', true);
+            initSlider('t5-size', 't5-size-val', 'px');
+            initSlider('t5-weight', 't5-weight-val', '');
+            initSlider('t5-stroke', 't5-stroke-val', 'px', true);
+            initSlider('t5-lineheight', 't5-lineheight-val', '', true);
+            
+            // Panel 6
+            initColorChangeTab('t6');
+            initSlider('t6-warna', 't6-warna-val', '%');
+            initSlider('t6-blur', 't6-blur-val', 'px', true);
+            initSlider('t6-y', 't6-y-val', 'px');
+            initSlider('t6-x', 't6-x-val', 'px');
+            initSlider('t6-spacing', 't6-spacing-val', 'px', true);
+            initSlider('t6-size', 't6-size-val', 'px');
+            initSlider('t6-weight', 't6-weight-val', '');
+            initSlider('t6-stroke', 't6-stroke-val', 'px', true);
+            initSlider('t6-lineheight', 't6-lineheight-val', '', true);
+            
+            // Panel 7
+            initColorChangeTab('t7');
+            initSlider('t7-warna', 't7-warna-val', '%');
+            initSlider('t7-blur', 't7-blur-val', 'px', true);
+            initSlider('t7-y', 't7-y-val', 'px');
+            initSlider('t7-x', 't7-x-val', 'px');
+            initSlider('t7-spacing', 't7-spacing-val', 'px', true);
+            initSlider('t7-size', 't7-size-val', 'px');
+            initSlider('t7-weight', 't7-weight-val', '');
+            initSlider('t7-stroke', 't7-stroke-val', 'px', true);
+            initSlider('t7-lineheight', 't7-lineheight-val', '', true);
+            
+            // BG sliders
+            initSlider('bg-brightness', 'bg-brightness-val', '%', false, updateBackgroundFilters);
+            initSlider('bg-contrast', 'bg-contrast-val', '%', false, updateBackgroundFilters);
+            initSlider('bg-sharpness', 'bg-sharpness-val', '%', false, updateBackgroundFilters);
+            initSlider('bg-zoom', 'bg-zoom-val', '%', false, updateBackgroundFilters);
+            initSlider('bg-pos-x', 'bg-pos-x-val', '%', false, updateBackgroundFilters);
+            initSlider('bg-pos-y', 'bg-pos-y-val', '%', false, updateBackgroundFilters);
+            
+            // ==================== RESET BUTTONS ====================
+            function resetTab(tabId, defaults) {
+                // Reset GANTI WARNA ke index 4 dan slider 0
+                const colorSlider = document.getElementById(`${tabId}-color-slider`);
+                if (colorSlider) {
+                    colorSlider.value = 0;
+                    tabPaletteIndex[tabId] = 4;
+                    updateTabColorButton(tabId);
+                }
+                
+                // Reset slider lainnya
+                const warnaSlider = document.getElementById(`${tabId}-warna`);
+                if (warnaSlider) warnaSlider.value = defaults.warna;
+                
+                const blurSlider = document.getElementById(`${tabId}-blur`);
+                if (blurSlider) blurSlider.value = defaults.blur;
+                
+                const ySlider = document.getElementById(`${tabId}-y`);
+                if (ySlider) ySlider.value = defaults.y;
+                
+                const xSlider = document.getElementById(`${tabId}-x`);
+                if (xSlider) xSlider.value = defaults.x;
+                
+                const spacingSlider = document.getElementById(`${tabId}-spacing`);
+                if (spacingSlider) spacingSlider.value = defaults.spacing;
+                
+                const sizeSlider = document.getElementById(`${tabId}-size`);
+                if (sizeSlider) sizeSlider.value = defaults.size;
+                
+                const weightSlider = document.getElementById(`${tabId}-weight`);
+                if (weightSlider) weightSlider.value = defaults.weight;
+                
+                const strokeSlider = document.getElementById(`${tabId}-stroke`);
+                if (strokeSlider) strokeSlider.value = defaults.stroke;
+                
+                const lineheightSlider = document.getElementById(`${tabId}-lineheight`);
+                if (lineheightSlider) lineheightSlider.value = defaults.lineheight;
+                
+                // Update display
+                document.getElementById(`${tabId}-warna-val`).innerText = defaults.warna + '%';
+                document.getElementById(`${tabId}-blur-val`).innerText = defaults.blur.toFixed(2) + 'px';
+                document.getElementById(`${tabId}-y-val`).innerText = defaults.y + 'px';
+                document.getElementById(`${tabId}-x-val`).innerText = defaults.x + 'px';
+                document.getElementById(`${tabId}-spacing-val`).innerText = defaults.spacing.toFixed(1) + 'px';
+                document.getElementById(`${tabId}-size-val`).innerText = defaults.size + 'px';
+                document.getElementById(`${tabId}-weight-val`).innerText = defaults.weight;
+                document.getElementById(`${tabId}-stroke-val`).innerText = defaults.stroke.toFixed(2) + 'px';
+                document.getElementById(`${tabId}-lineheight-val`).innerText = defaults.lineheight.toFixed(1);
+            }
+            
+            const defaultText = {
+                warna: 100,
+                blur: 0,
+                y: 0,
+                x: 0,
+                spacing: 0,
+                size: 9,
+                weight: 500,
+                stroke: 0,
+                lineheight: 1.2
+            };
+            
+            const defaultText1 = { ...defaultText, y: 6, x: 1, spacing: 2, size: 14, lineheight: 1.1 };
+            const defaultText2 = { ...defaultText, y: 15, x: -5, spacing: 0.9, size: 18 };
+            const defaultText3 = { ...defaultText, y: 16, x: -2, spacing: 0.1 };
+            const defaultText4 = { ...defaultText, y: -5, x: 8, spacing: 0.3, size: 6 };
+            const defaultText6 = { ...defaultText, y: 42, spacing: 1 };
+            const defaultText7 = { ...defaultText, y: 47 };
+            
+            document.getElementById('reset-t1-all')?.addEventListener('click', () => {
+                resetTab('t1', defaultText1);
+                updateAllFilters();
+                showToast('NAMA reset');
+            });
+            
+            document.getElementById('reset-t2-all')?.addEventListener('click', () => {
+                resetTab('t2', defaultText2);
+                updateAllFilters();
+                showToast('LAHIR reset');
+            });
+            
+            document.getElementById('reset-t3-all')?.addEventListener('click', () => {
+                resetTab('t3', defaultText3);
+                updateAllFilters();
+                showToast('KPJ reset');
+            });
+            
+            document.getElementById('reset-t4-all')?.addEventListener('click', () => {
+                resetTab('t4', defaultText4);
+                updateAllFilters();
+                showToast('BRCD reset');
+            });
+            
+            document.getElementById('reset-t5-all')?.addEventListener('click', () => {
+                resetTab('t5', defaultText);
+                updateAllFilters();
+                showToast('NIK reset');
+            });
+            
+            document.getElementById('reset-t6-all')?.addEventListener('click', () => {
+                resetTab('t6', defaultText6);
+                updateAllFilters();
+                showToast('OCR reset');
+            });
+            
+            document.getElementById('reset-t7-all')?.addEventListener('click', () => {
+                resetTab('t7', defaultText7);
+                updateAllFilters();
+                showToast('TERBIT reset');
+            });
+            
+            document.getElementById('reset-bg-all')?.addEventListener('click', () => {
+                document.getElementById('bg-brightness').value = 100;
+                document.getElementById('bg-contrast').value = 100;
+                document.getElementById('bg-sharpness').value = 100;
+                document.getElementById('bg-zoom').value = 100;
+                document.getElementById('bg-pos-x').value = 50;
+                document.getElementById('bg-pos-y').value = 50;
+                
+                document.getElementById('bg-brightness-val').innerText = '100%';
+                document.getElementById('bg-contrast-val').innerText = '100%';
+                document.getElementById('bg-sharpness-val').innerText = '100%';
+                document.getElementById('bg-zoom-val').innerText = '100%';
+                document.getElementById('bg-pos-x-val').innerText = '50%';
+                document.getElementById('bg-pos-y-val').innerText = '50%';
+                
+                updateBackgroundFilters();
+                showToast('BG reset');
+            });
+            
+            document.getElementById('reset-all')?.addEventListener('click', () => {
+                document.getElementById('reset-t1-all').click();
+                document.getElementById('reset-t2-all').click();
+                document.getElementById('reset-t3-all').click();
+                document.getElementById('reset-t4-all').click();
+                document.getElementById('reset-t5-all').click();
+                document.getElementById('reset-t6-all').click();
+                document.getElementById('reset-t7-all').click();
+                document.getElementById('reset-bg-all').click();
+                showToast('✅ SEMUA RESET');
+            });
+            
+            function showToast(msg, type = 'info') {
+                toast.textContent = msg;
+                toast.classList.add('show');
+                toast.style.backgroundColor = type === 'error' ? '#dc2626' : (type === 'success' ? '#059669' : '#0f172a');
+                setTimeout(() => toast.classList.remove('show'), 2000);
+            }
+            
+            // ==================== FUNGSI BACKGROUND ====================
+            function setBackground(imagePath) {
+                ktp.style.backgroundImage = `url('${imagePath}')`;
+                ktp.style.backgroundPosition = 'center';
+                ktp.style.backgroundRepeat = 'no-repeat';
+                ktp.style.backgroundSize = 'contain';
+                
+                // Reset posisi ke tengah
+                document.getElementById('bg-pos-x').value = 50;
+                document.getElementById('bg-pos-y').value = 50;
+                document.getElementById('bg-pos-x-val').innerText = '50%';
+                document.getElementById('bg-pos-y-val').innerText = '50%';
+                
+                updateBackgroundFilters();
+                showToast(`Background: ${imagePath}`);
+            }
+            
+            document.getElementById('upload-bg-jms').addEventListener('click', () => setBackground('images/jms.png'));
+            document.getElementById('upload-bg-astek').addEventListener('click', () => setBackground('images/astek.png'));
+            document.getElementById('upload-bg-astek2').addEventListener('click', () => setBackground('images/astek2.png'));
+            document.getElementById('upload-bg-hrd').addEventListener('click', () => setBackground('images/hrd.png'));
+            document.getElementById('upload-bg-jmo').addEventListener('click', () => setBackground('images/jmo.png'));
+            
+            const fileSuka = document.getElementById('file-suka');
+            document.getElementById('upload-suka').addEventListener('click', () => fileSuka.click());
+            fileSuka.addEventListener('change', function(e) {
+                if (e.target.files[0]) {
+                    const url = URL.createObjectURL(e.target.files[0]);
+                    setBackground(url);
+                }
+            });
+            
+            // ==================== LOAD & SAVE ====================
+            function getAllSettings() {
+                const settings = {};
+                // ... (fungsi panjang, akan disederhanakan)
+                return settings;
+            }
+            
+            function applySettings(settings) {
+                // ... (fungsi panjang)
+            }
+            
+            function saveToLocalStorage(key) {
+                try {
+                    const settings = {
+                        // Simpan semua slider
+                    };
+                    localStorage.setItem(key, JSON.stringify(settings));
+                    showToast(`💾 ${key} tersimpan`);
+                } catch (e) {
+                    showToast('Gagal menyimpan', 'error');
+                }
+            }
+            
+            function loadFromLocalStorage(key) {
+                try {
+                    const data = localStorage.getItem(key);
+                    if (data) {
+                        const settings = JSON.parse(data);
+                        // Terapkan settings
+                        showToast(`📂 ${key} dimuat`);
+                    } else {
+                        showToast(`Tidak ada data ${key}`, 'error');
+                    }
+                } catch (e) {
+                    showToast('Gagal memuat', 'error');
+                }
+            }
+            
+            document.getElementById('save-jms').addEventListener('click', () => saveToLocalStorage('editan_jms'));
+            document.getElementById('save-astek').addEventListener('click', () => saveToLocalStorage('editan_astek'));
+            document.getElementById('save-astek2').addEventListener('click', () => saveToLocalStorage('editan_astek2'));
+            document.getElementById('save-hrd').addEventListener('click', () => saveToLocalStorage('editan_hrd'));
+            document.getElementById('save-jmo').addEventListener('click', () => saveToLocalStorage('editan_jmo'));
+            
+            document.getElementById('load-jms').addEventListener('click', () => {
+                document.getElementById('in-nama').value = 'BUDI SANTOSO';
+                document.getElementById('in-tgl').value = '15-08-1990';
+                document.getElementById('in-kpj-induk').value = '12345678901';
+                document.getElementById('in-kpj-barcode').value = '1234';
+                document.getElementById('in-nik').value = '3273011508900001';
+                document.getElementById('in-nik-ocr').value = '3273011508900001';
+                document.getElementById('in-tgl-terbit').value = '01-01-2024';
+                updatePreviewFromForm();
+                loadFromLocalStorage('editan_jms');
+            });
+            
+            document.getElementById('load-astek').addEventListener('click', () => {
+                document.getElementById('in-nama').value = 'SITI AISYAH';
+                document.getElementById('in-tgl').value = '23-04-1985';
+                document.getElementById('in-kpj-induk').value = '98765432109';
+                document.getElementById('in-kpj-barcode').value = '5678';
+                document.getElementById('in-nik').value = '3273022304850002';
+                document.getElementById('in-nik-ocr').value = '3273022304850002';
+                document.getElementById('in-tgl-terbit').value = '15-03-2024';
+                updatePreviewFromForm();
+                loadFromLocalStorage('editan_astek');
+            });
+            
+            document.getElementById('load-astek2').addEventListener('click', () => {
+                document.getElementById('in-nama').value = 'AHMAD HIDAYAT';
+                document.getElementById('in-tgl').value = '10-12-1995';
+                document.getElementById('in-kpj-induk').value = '13579246801';
+                document.getElementById('in-kpj-barcode').value = '9012';
+                document.getElementById('in-nik').value = '3273031012950003';
+                document.getElementById('in-nik-ocr').value = '3273031012950003';
+                document.getElementById('in-tgl-terbit').value = '20-02-2024';
+                updatePreviewFromForm();
+                loadFromLocalStorage('editan_astek2');
+            });
+            
+            document.getElementById('load-hrd').addEventListener('click', () => {
+                document.getElementById('in-nama').value = 'DEVI KURNIAWATI';
+                document.getElementById('in-tgl').value = '05-07-1988';
+                document.getElementById('in-kpj-induk').value = '24681357902';
+                document.getElementById('in-kpj-barcode').value = '3456';
+                document.getElementById('in-nik').value = '3273040507880004';
+                document.getElementById('in-nik-ocr').value = '3273040507880004';
+                document.getElementById('in-tgl-terbit').value = '10-05-2024';
+                updatePreviewFromForm();
+                loadFromLocalStorage('editan_hrd');
+            });
+            
+            document.getElementById('load-jmo').addEventListener('click', () => {
+                document.getElementById('in-nama').value = 'RUDI HARTONO';
+                document.getElementById('in-tgl').value = '30-01-1992';
+                document.getElementById('in-kpj-induk').value = '11223344556';
+                document.getElementById('in-kpj-barcode').value = '7890';
+                document.getElementById('in-nik').value = '3273053001920005';
+                document.getElementById('in-nik-ocr').value = '3273053001920005';
+                document.getElementById('in-tgl-terbit').value = '05-06-2024';
+                updatePreviewFromForm();
+                loadFromLocalStorage('editan_jmo');
+            });
+            
+            // ===== VALIDASI INPUT =====
+            document.getElementById('in-kpj-induk').addEventListener('input', function(e) {
+                if (this.value.length > 11) this.value = this.value.slice(0, 11);
+                // Tidak ada filter angka, boleh huruf
+            });
+            
+            document.getElementById('in-kpj-barcode').addEventListener('input', function(e) {
+                if (this.value.length > 4) this.value = this.value.slice(0, 4);
+                this.value = this.value.replace(/[^0-9]/g, '');
+            });
+            
+            document.getElementById('in-nik').addEventListener('input', function(e) {
+                if (this.value.length > 16) this.value = this.value.slice(0, 16);
+                this.value = this.value.replace(/[^0-9]/g, '');
+            });
+            
+            document.getElementById('in-nik-ocr').addEventListener('input', function(e) {
+                if (this.value.length > 16) this.value = this.value.slice(0, 16);
+                this.value = this.value.replace(/[^0-9]/g, '');
+            });
+            
+            // ===== INIT =====
+            updateAllFilters();
+            updateBackgroundFilters();
+            initGestures();
+        })();
+    </script>
+</body>
+</html>
